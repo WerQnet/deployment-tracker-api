@@ -1,8 +1,10 @@
 import os
 from flask import Flask, jsonify, request
+from app.metrics import add_metrics
 
 
 app = Flask(__name__)
+add_metrics(app)
 
 deployments = []
 

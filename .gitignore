@@ -4,3 +4,11 @@ __pycache__/
 .venv/
 venv/
 .env
+
+# Terraform state and cache (lock file is committed)
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+*.tfplan
+crash.log

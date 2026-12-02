@@ -192,3 +192,29 @@ git push origin main
 ```
 
 If reverting a merge commit, use `git revert -m 1 <merge-commit>` instead. Argo CD reconciles to the previous image within about three minutes. Do not use `kubectl rollout undo`: self-heal would restore the version declared in Git. The `app-secret` is created outside Git and is not managed by Argo CD.
+
+## Monitoring
+
+Start the app, Prometheus and Grafana locally:
+
+```bash
+docker compose -f monitoring/compose.yaml up -d --build
+curl http://localhost:8080/metrics
+```
+
+Prometheus (http://localhost:9090) scrapes `app:8080/metrics`. Grafana (http://localhost:3000) provisions the dashboard from `dashboards/deployment-tracker.json`: request rate, 5xx error share, 95th percentile latency and availability. Local access only; do not expose this anonymous Grafana to the internet.
+
+## Infrastructure as code
+
+```bash
+cd infra
+terraform init
+terraform fmt -check
+terraform validate
+terraform plan
+terraform apply
+curl "$(terraform output -raw healthz_url)"
+terraform destroy
+```
+
+The Docker provider creates an image, network and container. The provider version and release archive checksums are pinned in the lock file. State and the provider cache are never committed. Use `-var host_port=9091` if port 8080 is busy. Run the monitoring stack and Terraform separately to avoid port conflicts.
