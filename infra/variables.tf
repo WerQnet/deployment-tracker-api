@@ -1,7 +1,7 @@
 variable "image" {
   description = "The published Deployment Tracker API image pinned to a Git commit."
   type        = string
-  default     = "ghcr.io/werqnet/deployment-tracker-api:84aa22dd88ae1afc683112616d5ef9f290ae32ec"
+  default     = "ghcr.io/werqnet/deployment-tracker-api:920e5de8245f8f51748113a62a9c63b03f48cec4"
 }
 
 variable "internal_port" {

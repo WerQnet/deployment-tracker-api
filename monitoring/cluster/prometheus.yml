@@ -1,0 +1,44 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+
+scrape_configs:
+  # Stable Service target: up becomes 0 when all ready Pods are gone.
+  # Drop scraped samples here; counters and histograms come from individual Pods.
+  - job_name: app
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["mine.default.svc.cluster.local:80"]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: ".+"
+        action: drop
+
+  # Scrape each ready Pod independently, so counters never mix across replicas.
+  - job_name: app-pods
+    kubernetes_sd_configs:
+      - role: pod
+        namespaces:
+          names: [default]
+    relabel_configs:
+      - source_labels: [__meta_kubernetes_pod_label_app]
+        regex: mine
+        action: keep
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_scrape]
+        regex: "true"
+        action: keep
+      - source_labels: [__meta_kubernetes_pod_ready]
+        regex: "true"
+        action: keep
+      - source_labels: [__meta_kubernetes_pod_container_port_name]
+        regex: http
+        action: keep
+      - source_labels: [__meta_kubernetes_pod_annotation_prometheus_io_path]
+        regex: (.+)
+        target_label: __metrics_path__
+      - source_labels: [__meta_kubernetes_pod_name]
+        target_label: pod
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
