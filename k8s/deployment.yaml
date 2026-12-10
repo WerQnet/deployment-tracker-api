@@ -23,7 +23,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: app
-          image: ghcr.io/werqnet/deployment-tracker-api:fde0865a90a21818dce7faf3cf7703f2bc47fe6b
+          image: ghcr.io/werqnet/deployment-tracker-api:920e5de8245f8f51748113a62a9c63b03f48cec4
           ports:
             - name: http
               containerPort: 8080
